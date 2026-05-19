@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i18n 多语言本地化管理平台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>🌍 i18n 多语言本地化管理平台</h1>
+            <div class="user-info">
+                <span>当前用户：</span>
+                <select id="currentUser">
+                </select>
+                <button id="notificationBtn" class="notification-btn">
+                    🔔 <span id="notificationCount" class="badge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <nav class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active" data-view="projects">
+                    <span class="nav-icon">📁</span> 项目管理
+                </li>
+                <li class="nav-item" data-view="keys">
+                    <span class="nav-icon">🔑</span> 翻译键管理
+                </li>
+                <li class="nav-item" data-view="workbench">
+                    <span class="nav-icon">💻</span> 翻译工作台
+                </li>
+                <li class="nav-item" data-view="review">
+                    <span class="nav-icon">✅</span> 审核中心
+                </li>
+                <li class="nav-item" data-view="statistics">
+                    <span class="nav-icon">📊</span> 完成率统计
+                </li>
+                <li class="nav-item" data-view="export">
+                    <span class="nav-icon">📤</span> 导出中心
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <div id="view-projects" class="view active">
+                <div class="view-header">
+                    <h2>项目管理</h2>
+                    <button class="btn btn-primary" onclick="openProjectModal()">+ 新建项目</button>
+                </div>
+                <div id="projectsList" class="card-grid"></div>
+            </div>
+
+            <div id="view-keys" class="view">
+                <div class="view-header">
+                    <h2>翻译键管理</h2>
+                    <div class="filter-group">
+                        <select id="keyProjectFilter" onchange="renderKeys()">
+                            <option value="">选择项目</option>
+                        </select>
+                        <select id="keyVersionFilter" onchange="renderKeys()">
+                            <option value="">选择版本</option>
+                        </select>
+                        <input type="text" id="keySearch" placeholder="搜索键名..." oninput="renderKeys()">
+                        <button class="btn btn-primary" onclick="openKeyModal()">+ 新建翻译键</button>
+                    </div>
+                </div>
+                <div id="keysList" class="table-container"></div>
+            </div>
+
+            <div id="view-workbench" class="view">
+                <div class="view-header">
+                    <h2>翻译工作台</h2>
+                    <div class="filter-group">
+                        <select id="workProjectFilter" onchange="renderWorkbench()">
+                            <option value="">选择项目</option>
+                        </select>
+                        <select id="workLanguageFilter" onchange="renderWorkbench()">
+                            <option value="">选择目标语言</option>
+                        </select>
+                        <select id="workStatusFilter" onchange="renderWorkbench()">
+                            <option value="all">全部</option>
+                            <option value="untranslated">未翻译</option>
+                            <option value="pending">待审核</option>
+                            <option value="approved">已通过</option>
+                            <option value="rejected">已拒绝</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="workbenchList" class="workbench-container"></div>
+            </div>
+
+            <div id="view-review" class="view">
+                <div class="view-header">
+                    <h2>审核中心</h2>
+                    <div class="filter-group">
+                        <select id="reviewProjectFilter" onchange="renderReview()">
+                            <option value="">选择项目</option>
+                        </select>
+                        <select id="reviewLanguageFilter" onchange="renderReview()">
+                            <option value="">选择语言</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="reviewList" class="review-container"></div>
+            </div>
+
+            <div id="view-statistics" class="view">
+                <div class="view-header">
+                    <h2>完成率统计</h2>
+                    <div class="filter-group">
+                        <select id="statProjectFilter" onchange="renderStatistics()">
+                            <option value="">选择项目</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="stats-container">
+                    <div class="chart-container">
+                        <h3>翻译完成率</h3>
+                        <canvas id="translationChart" width="800" height="300"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>审核通过率</h3>
+                        <canvas id="approvalChart" width="800" height="300"></canvas>
+                    </div>
+                    <div id="statsTable" class="table-container"></div>
+                </div>
+            </div>
+
+            <div id="view-export" class="view">
+                <div class="view-header">
+                    <h2>导出中心</h2>
+                </div>
+                <div class="export-container">
+                    <div class="card">
+                        <h3>导出设置</h3>
+                        <div class="form-group">
+                            <label>选择项目</label>
+                            <select id="exportProjectFilter" onchange="updateExportLanguages()">
+                                <option value="">选择项目</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>选择语言</label>
+                            <select id="exportLanguageFilter">
+                                <option value="">选择语言</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>导出格式</label>
+                            <select id="exportFormat">
+                                <option value="json">JSON</option>
+                                <option value="yaml">YAML</option>
+                                <option value="po">Gettext (.po)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="handleExport()">📥 导出</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="projectModalTitle">新建项目</h3>
+                <button class="close-btn" onclick="closeModal('projectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="projectName" placeholder="输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label>基准语言</label>
+                    <select id="projectBaseLang">
+                        <option value="en">English</option>
+                        <option value="zh-CN">简体中文</option>
+                        <option value="ja-JP">日本語</option>
+                        <option value="fr-FR">Français</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>目标语言（多选，按住Ctrl）</label>
+                    <select id="projectTargetLangs" multiple size="4">
+                        <option value="en-US">English (US)</option>
+                        <option value="zh-CN">简体中文</option>
+                        <option value="zh-TW">繁體中文</option>
+                        <option value="ja-JP">日本語</option>
+                        <option value="ko-KR">한국어</option>
+                        <option value="fr-FR">Français</option>
+                        <option value="de-DE">Deutsch</option>
+                        <option value="es-ES">Español</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>版本（逗号分隔）</label>
+                    <input type="text" id="projectVersions" value="v1.0" placeholder="v1.0, v1.1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('projectModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveProject()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="keyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="keyModalTitle">新建翻译键</h3>
+                <button class="close-btn" onclick="closeModal('keyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>所属项目</label>
+                    <select id="keyProject">
+                        <option value="">选择项目</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>版本</label>
+                    <select id="keyVersion">
+                        <option value="v1.0">v1.0</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>命名空间</label>
+                    <input type="text" id="keyNamespace" value="default" placeholder="default">
+                </div>
+                <div class="form-group">
+                    <label>键名 (Key)</label>
+                    <input type="text" id="keyName" placeholder="例如: login.title">
+                </div>
+                <div class="form-group">
+                    <label>基准文本</label>
+                    <textarea id="keyBaseText" rows="2" placeholder="基准语言的文本"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="keyDescription" rows="2" placeholder="给翻译员的说明"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>上下文截图URL</label>
+                    <input type="text" id="keyScreenshot" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>最大字符数限制（0表示不限制）</label>
+                    <input type="number" id="keyMaxChars" value="0" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('keyModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveKey()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>通知中心</h3>
+                <button class="close-btn" onclick="closeModal('notificationModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="notificationList" class="notification-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>拒绝翻译</h3>
+                <button class="close-btn" onclick="closeModal('rejectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>拒绝理由</label>
+                    <textarea id="rejectReason" rows="3" placeholder="请填写拒绝理由..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rejectModal')">取消</button>
+                <button class="btn btn-danger" onclick="confirmReject()">确认拒绝</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

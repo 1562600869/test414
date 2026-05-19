@@ -1,0 +1,7 @@
+[
+  {"id": "u1", "name": "管理员", "role": "admin"},
+  {"id": "u2", "name": "翻译员A", "role": "translator", "languages": ["zh-CN", "ja-JP"]},
+  {"id": "u3", "name": "翻译员B", "role": "translator", "languages": ["en-US", "fr-FR"]},
+  {"id": "u4", "name": "审核员A", "role": "reviewer", "languages": ["zh-CN", "ja-JP"]},
+  {"id": "u5", "name": "审核员B", "role": "reviewer", "languages": ["en-US", "fr-FR"]}
+]
